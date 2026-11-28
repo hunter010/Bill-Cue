@@ -1,3 +1,5 @@
+import org.gradle.language.nativeplatform.internal.Dimensions.applicationVariants
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -52,7 +54,32 @@ android {
             )
         }
     }
+
+    applicationVariants.all {
+        var fileName = "Luma Browser"
+        fileName += "-v${versionName}"
+        fileName += "-${versionCode}"
+        fileName += "-b${buildNumber}"
+        fileName += "-${buildType.name}"
+
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val outputFile = output.outputFile
+            if (outputFile != null && outputFile.name.endsWith(".apk")) {
+                output.outputFileName = "$fileName.apk"
+            }
+        }
+
+        val taskTargetName = "sign${name.replaceFirstChar { it.uppercaseChar() }}Bundle" // 例如: signReleaseBundle
+        tasks.matching { it.name == taskTargetName }.configureEach {
+            val finalizeTask = this as com.android.build.gradle.internal.tasks.FinalizeBundleTask
+            val finalFile = File(finalizeTask.finalBundleFile.asFile.get().parentFile, "$fileName.aab")
+            finalizeTask.finalBundleFile.set(finalFile)
+        }
+    }
 }
+
+val buildNumber = 1
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
