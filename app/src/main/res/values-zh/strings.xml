@@ -198,4 +198,8 @@
     <string name="preferred_currency">首选货币</string>
     <string name="currency_search">搜索货币或国家</string>
     <string name="currency_no_results">未找到相关货币</string>
+    <string name="nav_stats">统计</string>
+    <string name="display_mode">显示模式</string>
+    <string name="display_light">浅色</string>
+    <string name="display_dark">深色</string>
 </resources>

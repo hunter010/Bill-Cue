@@ -44,7 +44,7 @@ private data class NavigationTab(val route: String, val title: String, val outli
 private fun tabs() = listOf(
     NavigationTab("home", t(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
     NavigationTab("list", t(R.string.nav_all), Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong),
-    NavigationTab("statistics", t(R.string.stats_title), Icons.Outlined.Assessment, Icons.Filled.Assessment),
+    NavigationTab("statistics", t(R.string.nav_stats), Icons.Outlined.Assessment, Icons.Filled.Assessment),
     NavigationTab("settings", t(R.string.nav_settings), Icons.Outlined.Settings, Icons.Filled.Settings)
 )
 

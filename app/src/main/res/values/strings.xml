@@ -202,4 +202,8 @@
     <string name="preferred_currency">Preferred currency</string>
     <string name="currency_search">Search currencies or countries</string>
     <string name="currency_no_results">No currencies found</string>
+    <string name="nav_stats">Stats</string>
+    <string name="display_mode">Display mode</string>
+    <string name="display_light">Light</string>
+    <string name="display_dark">Dark</string>
 </resources>

@@ -48,6 +48,8 @@ import com.delivery.bill.cue.domain.*
                 LanguageSetting()
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 CurrencySetting()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                AppearanceSetting()
             }
         }
         FieldLabel(t(R.string.reminders))
