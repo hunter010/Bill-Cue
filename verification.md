@@ -26,7 +26,7 @@
 ```sh
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w com.arthur.billapp.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w com.delivery.bill.cue.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 最终执行日志保存在 `docs/device-tests.txt`；单元测试与 Lint 报告位于 `app/build/reports`。

@@ -4,10 +4,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 android {
-    namespace = "com.arthur.billapp"
+    namespace = "com.delivery.bill.cue"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.arthur.billapp"
+        applicationId = "com.delivery.bill.cue"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -89,13 +89,13 @@ WorkManager 是可持久化、非精确的后台任务：系统省电、强行�
 
 ## 隔离设备测试
 
-设备测试使用 `qa` 构建类型，测试包为 `com.arthur.billapp.qa`，与日常安装的 `com.arthur.billapp` 数据目录分开。测试会创建和清理 QA 包内的专用测试数据。
+设备测试使用 `qa` 构建类型，测试包为 `com.delivery.bill.cue.qa`，与日常安装的 `com.delivery.bill.cue` 数据目录分开。测试会创建和清理 QA 包内的专用测试数据。
 
 ```sh
 ./gradlew assembleQa assembleQaAndroidTest
 adb install -r app/build/outputs/apk/qa/app-qa.apk
 adb install -r app/build/outputs/apk/androidTest/qa/app-qa-androidTest.apk
-adb shell am instrument -w com.arthur.billapp.qa.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w com.delivery.bill.cue.qa.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 ## Notification inbox
@@ -113,5 +113,5 @@ The simulator's main Bill Cue app retains 4 bills marked `(Demo)` and 3 demo not
 Only Debug includes the following adb-shell fixture receiver, protected by the platform DUMP permission. Release does not contain it. The receiver fills missing fixed IDs without deleting or overwriting existing rows. Repeating the command does not create duplicates:
 
 ```sh
-adb shell am broadcast --include-stopped-packages -n com.arthur.billapp/com.arthur.billapp.debug.DemoDataReceiver
+adb shell am broadcast --include-stopped-packages -n com.delivery.bill.cue/com.delivery.bill.cue.debug.DemoDataReceiver
 ```
