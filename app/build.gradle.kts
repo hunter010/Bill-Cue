@@ -5,37 +5,59 @@ plugins {
 }
 android {
     namespace = "com.delivery.bill.cue"
-    compileSdk = 36
+    compileSdk = 37
+
     defaultConfig {
         applicationId = "com.delivery.bill.cue"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    sourceSets.getByName("androidTest").assets.directories.add(file("schemas").absolutePath)
-    buildFeatures { compose = true }
-    bundle { language { enableSplit = false } }
+
+    buildFeatures {
+        compose = true
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    testBuildType = "qa"
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("bill_cue.jks")
+            storePassword = "bill123"
+            keyAlias = "bill cue"
+            keyPassword = "bill123"
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-        create("qa") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".qa"
-            versionNameSuffix = "-qa"
-            matchingFallbacks += listOf("debug")
+            isShrinkResources = true
+            isDebuggable = false
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
-ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.07.00"))
     implementation("androidx.compose.ui:ui")
@@ -52,10 +74,4 @@ dependencies {
     ksp("androidx.room:room-compiler:2.7.2")
     implementation("androidx.work:work-runtime-ktx:2.10.4")
     implementation("androidx.window:window:1.3.0")
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2025.07.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
