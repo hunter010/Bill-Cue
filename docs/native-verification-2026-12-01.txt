@@ -1,0 +1,15 @@
+Bill Cue native UI verification — 2026-12-01
+
+Gradle 9.3.1 / AGP 9.1.1
+Command: ./gradlew :app:assembleDebug :app:assembleQa :app:assembleQaAndroidTest :app:testQaUnitTest :app:lintDebug :app:bundleDebug :app:compileReleaseKotlin -PuseMavenMirror=true --offline
+Result: BUILD SUCCESSFUL, 134 tasks; Lint has warnings, no errors.
+Unit: 8 tests, 0 failures (CSV and sync decisions).
+Android instrumentation: emulator-5554, independent com.delivery.bill.cue.qa package, OK (8 tests), 20.778 seconds.
+Covers additive v2 -> v3 migration, immutable handled-period history, duplicate prevention, CSV merge, backup codec/images, validation before upload, saved reminder time, transactional restore/stale hash guard, template creation/use, Stats dropdowns, Settings controls.
+Native screenshots inspected: home and Settings. New gallery picker/crop gestures were not fully exercised end-to-end on device; image backup roundtrip and custom icon selection were tested.
+Final read-only review: identified and fixed account switching identity/timestamp and ambiguous duplicate backup handling; no remaining finding in targeted follow-up.
+Main Debug APK installed with adb install -r; no uninstall or data clear on main package. QA tests isolated from main data.
+Debug APK and debug bundle exported under app/build/outputs/distributions/debug/.
+Release Kotlin compilation passed. Signed release not produced: app/bill_cue.jks is absent; original release signing identity must be supplied.
+Google authorization and live remote synchronization NOT verified: user has not configured Google Cloud Android OAuth. See docs/google-drive-setup.md.
+Statistics records handled billing periods from this version onward; no historical charges are fabricated. Different currencies remain separate.

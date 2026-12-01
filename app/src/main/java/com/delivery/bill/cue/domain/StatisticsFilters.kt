@@ -2,8 +2,8 @@ package com.delivery.bill.cue.domain
 
 import java.time.LocalDate
 
-enum class StatisticsCategory { ALL, BILLS, SUBSCRIPTIONS }
-enum class StatisticsPeriod { THREE_WEEKS, THREE_MONTHS, ONE_YEAR, THREE_YEARS, CUSTOM }
+enum class StatisticsCategory { ALL, BILLS, SUBSCRIPTIONS, INACTIVE }
+enum class StatisticsPeriod { THREE_WEEKS, THREE_MONTHS, SIX_MONTHS, ONE_YEAR, THREE_YEARS, CUSTOM }
 
 data class StatisticsFilter(
     val category: StatisticsCategory = StatisticsCategory.ALL,
@@ -14,11 +14,12 @@ data class StatisticsFilter(
     val name: String = ""
 ) {
     val valid get() = !start.isAfter(end)
-    fun matches(id: String, projectName: String, kind: BillKind): Boolean {
+    fun matches(id: String, projectName: String, kind: BillKind, active: Boolean = true): Boolean {
         val categoryMatches = when (category) {
             StatisticsCategory.ALL -> true
             StatisticsCategory.BILLS -> kind == BillKind.BILL
             StatisticsCategory.SUBSCRIPTIONS -> kind == BillKind.SUBSCRIPTION
+            StatisticsCategory.INACTIVE -> !active
         }
         return categoryMatches && if (projectId != null) id == projectId
         else name.isBlank() || projectName.contains(name.trim(), ignoreCase = true)
@@ -31,6 +32,7 @@ fun statisticsRange(period: StatisticsPeriod, end: LocalDate): Pair<LocalDate, L
     val start = when (period) {
         StatisticsPeriod.THREE_WEEKS -> end.minusDays(20)
         StatisticsPeriod.THREE_MONTHS -> end.minusMonths(3).plusDays(1)
+        StatisticsPeriod.SIX_MONTHS -> end.minusMonths(6).plusDays(1)
         StatisticsPeriod.ONE_YEAR -> end.minusYears(1).plusDays(1)
         StatisticsPeriod.THREE_YEARS -> end.minusYears(3).plusDays(1)
         StatisticsPeriod.CUSTOM -> error("Custom ranges are chosen by the user")

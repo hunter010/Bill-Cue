@@ -29,3 +29,14 @@ class DetailFragment : BillFragment() { override val page = "detail" }
 class StatisticsFragment : BillFragment() { override val page = "statistics" }
 
 class NotificationsFragment : BillFragment() { override val page = "notifications" }
+
+class LibraryFragment : Fragment() {
+    private val model: BillViewModel by activityViewModels()
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            val pick=requireArguments().getBoolean("pick")
+            setContent { BillTheme { LibraryScreen(model,pick,{parentFragmentManager.popBackStack()}) { item->(requireActivity() as MainActivity).useTemplate(item,pick) } } }
+        }
+    companion object { fun newInstance(pick:Boolean)=LibraryFragment().apply{arguments=Bundle().apply{putBoolean("pick",pick)}} }
+}

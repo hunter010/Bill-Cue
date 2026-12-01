@@ -44,7 +44,7 @@ class ReminderScheduler(private val context: Context) {
         val date = LocalDate.parse(bill.dueDate)
         if (date.isBefore(LocalDate.now())) return
         val now = ZonedDateTime.now()
-        val planned = date.minusDays(bill.remindDays.toLong()).atTime(9, 0).atZone(ZoneId.systemDefault())
+        val planned = date.minusDays(bill.remindDays.toLong()).atTime(java.time.LocalTime.parse(bill.reminderTime)).atZone(ZoneId.systemDefault())
         val delay = Duration.between(now, planned).toMillis().coerceAtLeast(0)
         work.enqueueUniqueWork("bill-${bill.id}", ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<ReminderWorker>()
@@ -64,7 +64,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (!bill.active || !bill.reminderEnabled || bill.notifiedDate == bill.dueDate) return Result.success()
         val now = ZonedDateTime.now()
         val due = LocalDate.parse(bill.dueDate)
-        val planned = due.minusDays(bill.remindDays.toLong()).atTime(9, 0).atZone(ZoneId.systemDefault())
+        val planned = due.minusDays(bill.remindDays.toLong()).atTime(java.time.LocalTime.parse(bill.reminderTime)).atZone(ZoneId.systemDefault())
         if (now.isBefore(planned) || due.isBefore(now.toLocalDate())) return Result.success()
         val entry = app.inboxRepository.recordReminder(bill.id, bill.dueDate, now) ?: return Result.success()
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return Result.success()

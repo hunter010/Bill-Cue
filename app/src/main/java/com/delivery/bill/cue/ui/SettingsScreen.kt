@@ -52,11 +52,15 @@ import com.delivery.bill.cue.domain.*
                 AppearanceSetting()
             }
         }
+        FieldLabel(t(R.string.library_settings_group))
+        SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
+            TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
+        }
         FieldLabel(t(R.string.reminders))
         SettingCard(t(R.string.notifications), if (enabled) t(R.string.notifications_on) else t(R.string.notifications_off), Icons.Outlined.NotificationsNone) {
             TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(t(R.string.manage_notifications)) }
         }
-        SettingCard(t(R.string.reminder_time), t(R.string.reminder_time_value), Icons.Outlined.Schedule)
+        ReminderTimeSetting()
         Note(t(R.string.delivery_note))
         FieldLabel(t(R.string.privacy_data))
         SettingCard(t(R.string.privacy_policy), t(R.string.privacy_policy_note), Icons.Outlined.PrivacyTip) {
@@ -68,6 +72,8 @@ import com.delivery.bill.cue.domain.*
         SettingCard(t(R.string.export_data), t(R.string.export_note), Icons.Outlined.FileDownload) {
             TextButton(onClick = export) { Text(t(R.string.export_csv)) }
         }
+        RestoreDataSetting(model)
+        (context as? MainActivity)?.let { DriveSetting(it.driveModel,it::requestDrive) }
         SettingCard(t(R.string.delete_local), t(R.string.delete_local_note), Icons.Outlined.DeleteOutline) {
             TextButton(onClick = { confirmDelete = true }) { Text(t(R.string.delete_all), color = MaterialTheme.colorScheme.error) }
         }
@@ -79,7 +85,7 @@ import com.delivery.bill.cue.domain.*
     Surface(shape = Shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(17.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 action?.invoke()

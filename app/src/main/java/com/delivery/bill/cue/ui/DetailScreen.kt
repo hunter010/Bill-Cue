@@ -51,6 +51,8 @@ import com.delivery.bill.cue.domain.*
             Column(Modifier.padding(horizontal = 16.dp)) {
                 InfoRow(t(R.string.reminder_label), if (bill.remindDays == 0) t(R.string.same_day) else q(R.plurals.days_before, bill.remindDays))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                InfoRow(t(R.string.reminder_time),bill.reminderTime)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 InfoRow(t(R.string.annual_estimate), if (bill.cycle == Cycle.ONCE || bill.amountCents == null) "—" else localizedMoney(bill.amountCents * bill.cycle.annualFactor.toLong(), bill.currency))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 InfoRow(t(R.string.payment_status), t(R.string.manual_status))

@@ -51,6 +51,7 @@ private fun tabs() = listOf(
 @Composable
 fun BillScreen(page: String, model: BillViewModel, activity: MainActivity) {
     val bills by model.bills.collectAsStateWithLifecycle()
+    val expenses by model.expenses.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
     val unreadNotifications by activity.inboxModel.unreadCount.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -134,7 +135,7 @@ fun BillScreen(page: String, model: BillViewModel, activity: MainActivity) {
                             BackButton { activity.onBackPressedDispatcher.onBackPressed() }
                             DetailPane(selected, model, activity, Modifier.weight(1f), missing = true)
                         }
-                        "statistics" -> StatisticsScreen(bills.orEmpty(), activity.statisticsModel) { bill -> model.select(bill.id); activity.showDetail() }
+                        "statistics" -> StatisticsScreen(bills.orEmpty(), expenses, activity.statisticsModel) { bill -> model.select(bill.id); activity.showDetail() }
                         "notifications" -> Column {
                             BackButton { activity.onBackPressedDispatcher.onBackPressed() }
                             NotificationsScreen(activity.inboxModel, bills.orEmpty()) { bill -> model.select(bill.id); activity.showDetail() }

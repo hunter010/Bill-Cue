@@ -14,7 +14,7 @@ class InboxRepository(private val database: BillDatabase, private val notificati
         val bill = database.bills().get(billId) ?: return@withTransaction null
         if (!bill.active || !bill.reminderEnabled || bill.dueDate != expectedDueDate || bill.notifiedDate == bill.dueDate) return@withTransaction null
         val due = LocalDate.parse(bill.dueDate)
-        val planned = due.minusDays(bill.remindDays.toLong()).atTime(9, 0).atZone(now.zone)
+        val planned = due.minusDays(bill.remindDays.toLong()).atTime(java.time.LocalTime.parse(bill.reminderTime)).atZone(now.zone)
         if (now.isBefore(planned) || due.isBefore(now.toLocalDate())) return@withTransaction null
         val entry = InboxNotification(
             id = "${bill.id}:${bill.dueDate}", billId = bill.id, billName = bill.name,

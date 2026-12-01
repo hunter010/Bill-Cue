@@ -8,6 +8,7 @@ import com.delivery.bill.cue.localizedMoney
 import com.delivery.bill.cue.localizedLabel
 
 import android.app.DatePickerDialog
+import com.delivery.bill.cue.MainActivity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,7 +44,12 @@ import java.time.LocalDate
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             BillKind.entries.forEachIndexed { index, kind -> SegmentedButton(selected = draft.kind == kind, onClick = { model.updateDraft(draft.copy(kind = kind)) }, shape = SegmentedButtonDefaults.itemShape(index, BillKind.entries.size)) { Text(kind.localizedLabel) } }
         }
-        OutlinedTextField(value = draft.name, onValueChange = { model.updateDraft(draft.copy(name = it)) }, label = { Text(t(R.string.name_label)) }, placeholder = { Text(t(R.string.name_hint)) }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            IconEditor(draft.name,draft.kind,draft.iconKey,draft.iconData){key,data->model.updateDraft(model.draft.value.copy(iconKey=key,iconData=data))}
+            OutlinedTextField(value = draft.name, onValueChange = { model.updateDraft(draft.copy(name = it)) }, label = { Text(t(R.string.name_label)) }, placeholder = { Text(t(R.string.name_hint)) }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f))
+        }
+        TextButton(onClick={(context as? MainActivity)?.showLibrary(true)}){Icon(Icons.Outlined.GridView,null);Text(t(R.string.library_choose_button),Modifier.padding(start=8.dp))}
+
         OutlinedTextField(value = draft.amount, onValueChange = { model.updateDraft(draft.copy(amount = it)) }, label = { Text(t(R.string.amount_label, draft.currency)) }, placeholder = { Text("0.00") }, prefix = { Text(java.util.Currency.getInstance(draft.currency).getSymbol(com.delivery.bill.cue.AppStrings.locale())) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
         OutlinedButton(onClick = {
             val date = LocalDate.parse(draft.date)
@@ -66,6 +72,7 @@ import java.time.LocalDate
                 Switch(checked = draft.reminderEnabled, onCheckedChange = { model.updateDraft(draft.copy(reminderEnabled = it)) })
             }
         }
+        Text(t(R.string.item_reminder_time,draft.reminderTime),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
         Button(onClick = { model.save(saved) }, enabled = !saving, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
             if (saving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (draft.id != null) t(R.string.save_changes) else if (draft.reminderEnabled) t(R.string.save_remind) else t(R.string.save_item))

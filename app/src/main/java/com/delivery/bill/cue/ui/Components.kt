@@ -47,9 +47,7 @@ internal fun dateLabel(date: String): String {
     return prefix + value.format(DateTimeFormatter.ofPattern(t(R.string.date_pattern), com.delivery.bill.cue.AppStrings.locale()))
 }
 @Composable internal fun BillIcon(bill: Bill, large: Boolean = false) {
-    Surface(shape = RoundedCornerShape(if (large) 20.dp else 14.dp), color = if (bill.kind == BillKind.BILL) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer) {
-        Icon(if (bill.kind == BillKind.BILL) Icons.AutoMirrored.Outlined.ReceiptLong else Icons.Outlined.Subscriptions, null, Modifier.size(if (large) 64.dp else 46.dp).padding(if (large) 17.dp else 12.dp), tint = if (bill.kind == BillKind.BILL) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.primary)
-    }
+    ItemIcon(bill.name,bill.kind,bill.iconKey,bill.iconData,if(large)64 else 46)
 }
 @Composable internal fun BillCard(bill: Bill, selected: Boolean, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = Shape, border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
