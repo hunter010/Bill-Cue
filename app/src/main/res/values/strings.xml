@@ -26,7 +26,7 @@
     <string name="today_prefix">"Today · "</string>
     <string name="tomorrow_prefix">"Tomorrow · "</string>
     <string name="date_pattern">MMM d</string>
-    <string name="pending">Needs review</string>
+    <string name="pending">Overdue - needs review</string>
     <string name="back">Back</string>
     <string name="add_title">Add recurring expense</string>
     <string name="edit_title">Edit recurring expense</string>

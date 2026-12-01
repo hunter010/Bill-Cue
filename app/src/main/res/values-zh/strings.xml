@@ -26,7 +26,7 @@
     <string name="today_prefix">"今天 · "</string>
     <string name="tomorrow_prefix">"明天 · "</string>
     <string name="date_pattern">M 月 d 日</string>
-    <string name="pending">待确认</string>
+    <string name="pending">已逾期-待确认</string>
     <string name="back">返回</string>
     <string name="add_title">添加固定支出</string>
     <string name="edit_title">编辑固定支出</string>

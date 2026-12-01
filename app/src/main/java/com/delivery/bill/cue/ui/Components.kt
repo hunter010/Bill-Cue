@@ -59,7 +59,14 @@ internal fun dateLabel(date: String): String {
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(localizedMoney(bill.amountCents, bill.currency), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(if (LocalDate.parse(bill.dueDate).isBefore(LocalDate.now()) && bill.active) t(R.string.pending) else dateLabel(bill.dueDate), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (LocalDate.parse(bill.dueDate).isBefore(LocalDate.now()) && bill.active) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Outlined.ErrorOutline, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                        Text(t(R.string.pending), fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                    }
+                } else {
+                    Text(dateLabel(bill.dueDate), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
