@@ -15,8 +15,8 @@ android {
         applicationId = "com.delivery.bill.cue"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -77,11 +77,13 @@ androidComponents {
             "BillCue-v$version-$code-b${buildNumber.get()}-${variant.name}"
         }
         val apk = tasks.register<Copy>("export${title}Apk") {
+            description = "apk"
             from(variant.artifacts.get(SingleArtifact.APK)) { include("*.apk") }
             into(layout.buildDirectory.dir("outputs/distributions/${variant.name}/apk"))
             rename { "${fileName.get()}.apk" }
         }
         val bundle = tasks.register<Copy>("export${title}Bundle") {
+            description = "aab"
             from(variant.artifacts.get(SingleArtifact.BUNDLE))
             into(layout.buildDirectory.dir("outputs/distributions/${variant.name}/bundle"))
             rename { "${fileName.get()}.aab" }

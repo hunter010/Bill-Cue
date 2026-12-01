@@ -192,7 +192,7 @@
     <plurals name="inbox_count">
         <item quantity="other">%d 条通知</item>
     </plurals>
-    <string name="app_language">App 语言</string>
+    <string name="app_language">语言</string>
     <string name="language_automatic">自动（跟随系统）</string>
     <string name="general">通用</string>
     <string name="preferred_currency">首选货币</string>
