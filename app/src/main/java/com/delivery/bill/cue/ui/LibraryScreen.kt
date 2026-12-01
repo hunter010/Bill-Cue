@@ -32,7 +32,7 @@ private fun ItemTemplate.label()=if(AppStrings.locale().language=="zh")nameZh el
     BoxWithConstraints(Modifier.fillMaxSize()){
         LazyVerticalGrid(columns=GridCells.Fixed(if(maxWidth>=840.dp)2 else 1),contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.testTag("library_list")){
             item(span={GridItemSpan(maxLineSpan)}){Column(verticalArrangement=Arrangement.spacedBy(16.dp)){
-                BackButton(contentPadding=PaddingValues(0.dp),onBack=back)
+                BackButton(modifier=Modifier,contentPadding=PaddingValues(start=0.dp,end=12.dp),onBack=back)
                 Header(t(if(pick)R.string.library_choose else R.string.library_title),t(if(pick)R.string.library_pick_hint else R.string.library_subtitle))
                 OutlinedTextField(query,{query=it},singleLine=true,placeholder={Text(t(R.string.library_search))},leadingIcon={Icon(Icons.Outlined.Search,null)},modifier=Modifier.fillMaxWidth().testTag("library_search"),shape=RoundedCornerShape(14.dp))
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("all" to R.string.nav_all,"builtin" to R.string.library_builtin,"custom" to R.string.library_mine).forEach{(key,label)->FilterChip(filter==key,{filter=key},label={Text(t(label))})}}
