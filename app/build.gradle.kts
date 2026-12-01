@@ -1,10 +1,12 @@
-import org.gradle.language.nativeplatform.internal.Dimensions.applicationVariants
+import com.android.build.api.artifact.SingleArtifact
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
+val buildNumber = providers.gradleProperty("buildNumber").orElse("1")
+
 android {
     namespace = "com.delivery.bill.cue"
     compileSdk = 37
@@ -55,31 +57,40 @@ android {
         }
     }
 
-    applicationVariants.all {
-        var fileName = "Luma Browser"
-        fileName += "-v${versionName}"
-        fileName += "-${versionCode}"
-        fileName += "-b${buildNumber}"
-        fileName += "-${buildType.name}"
+}
 
-        outputs.all {
-            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            val outputFile = output.outputFile
-            if (outputFile != null && outputFile.name.endsWith(".apk")) {
-                output.outputFileName = "$fileName.apk"
-            }
+// Use public artifact providers; keep AGP's original outputs and metadata intact.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val variantTaskName = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val output = variant.outputs.first()
+        val artifactName = output.versionName.zip(output.versionCode) { version, code ->
+            "BillCue-v$version-$code-b${buildNumber.get()}-${variant.name}"
         }
+        val destination = layout.buildDirectory.dir("outputs/distributions/${variant.name}")
 
-        val taskTargetName = "sign${name.replaceFirstChar { it.uppercaseChar() }}Bundle" // 例如: signReleaseBundle
-        tasks.matching { it.name == taskTargetName }.configureEach {
-            val finalizeTask = this as com.android.build.gradle.internal.tasks.FinalizeBundleTask
-            val finalFile = File(finalizeTask.finalBundleFile.asFile.get().parentFile, "$fileName.aab")
-            finalizeTask.finalBundleFile.set(finalFile)
+        val exportApk = tasks.register<Copy>("export${variantTaskName}Apk") {
+            group = "build"
+            description = "Export the ${variant.name} APK with the Bill Cue filename."
+            from(variant.artifacts.get(SingleArtifact.APK)) { include("*.apk") }
+            into(destination)
+            rename { "${artifactName.get()}.apk" }
+        }
+        val exportBundle = tasks.register<Copy>("export${variantTaskName}Bundle") {
+            group = "build"
+            description = "Export the ${variant.name} app bundle with the Bill Cue filename."
+            from(variant.artifacts.get(SingleArtifact.BUNDLE))
+            into(destination)
+            rename { "${artifactName.get()}.aab" }
+        }
+        tasks.matching { it.name == "assemble$variantTaskName" }.configureEach {
+            finalizedBy(exportApk)
+        }
+        tasks.matching { it.name == "bundle$variantTaskName" }.configureEach {
+            finalizedBy(exportBundle)
         }
     }
 }
-
-val buildNumber = 1
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
