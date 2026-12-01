@@ -46,10 +46,10 @@ class DriveService {
     fun upload(token:String,local:BackupSnapshot,remote:RemoteBackup?):String {
         BackupRepository.decode(local.bytes) // Never upload a backup that this app cannot read back.
         if(remote!=null) {
-            // Never perform an unguarded overwrite if Drive did not return an ETag.
+            // Re-read and compare the latest content before upload. Drive v3 media responses may omit ETag; use existence precondition in that case.
             val fresh=read(token)?:throw DataChangedException()
             if(fresh.id!=remote.id||fresh.snapshot.hash!=remote.snapshot.hash)throw DataChangedException()
-            request(token,"https://www.googleapis.com/upload/drive/v3/files/${remote.id}?uploadType=media","PATCH",local.bytes,etag=fresh.etag?:throw DataChangedException())
+            request(token,"https://www.googleapis.com/upload/drive/v3/files/${remote.id}?uploadType=media","PATCH",local.bytes,etag=fresh.etag ?: "*")
             return remote.id
         }
         if(copies(token).isNotEmpty())throw DataChangedException()
