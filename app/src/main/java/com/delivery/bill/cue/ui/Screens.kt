@@ -69,6 +69,7 @@ fun BillScreen(page: String, model: BillViewModel, activity: MainActivity) {
         WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity).collect { value = it }
     }
     val fold = windowInfo?.displayFeatures?.filterIsInstance<FoldingFeature>()?.firstOrNull { it.isSeparating }
+    PurchaseDialog(activity)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 840.dp
         val rail = maxWidth >= 600.dp

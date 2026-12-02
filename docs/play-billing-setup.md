@@ -1,0 +1,7 @@
+# Bill Cue — one-time purchase setup
+
+The app uses Google Play Billing 9.1.0. Create an **in-app, non-consumable one-time product** with product ID `bill_cue_unlock` in Play Console and set its US price to **USD $6.99**. Activate the product, publish an internal test track, add license testers, and install the app from that track. The UI shows the requested $6.99 copy; Play checkout presents the actual regional price configured in Play Console. Keep these prices aligned before release.
+
+Purchases are granted only after Google Play reports the product in `PURCHASED` state. The app queries owned purchases on connection and resume, offers Restore purchase, and acknowledges unacknowledged purchases. Pending and canceled purchases do not unlock. The Android Studio/debug build cannot complete a real test checkout unless it is distributed through a configured Play test track. No local demo unlock or hard-coded entitlement is included.
+
+Free users can keep up to five bills/subscriptions. Adding a sixth item, Google Drive synchronization, and creating/using a custom library template require the product. Existing data is not deleted if a purchase becomes unavailable. The Drive scope chooser defaults to bills and expense history, custom templates, custom icons, and preferences; notification history is off. Sync selection is a device-local setting and is recorded in each backup so restores only replace categories present in that backup. Backups created before this change still restore all categories, including notifications.

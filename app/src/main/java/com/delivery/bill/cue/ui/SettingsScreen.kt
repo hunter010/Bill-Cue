@@ -42,6 +42,7 @@ import com.delivery.bill.cue.domain.*
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header(t(R.string.nav_settings), t(R.string.settings_subtitle))
+        (context as? MainActivity)?.let { PurchaseCard(it) }
         FieldLabel(t(R.string.general))
         Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
             Column {

@@ -24,6 +24,8 @@ import java.util.UUID
 
 private fun ItemTemplate.label()=if(AppStrings.locale().language=="zh")nameZh else name
 @Composable internal fun LibraryScreen(model:BillViewModel,pick:Boolean,back:()->Unit,use:(ItemTemplate)->Unit){
+    val activity=androidx.activity.compose.LocalActivity.current as? MainActivity
+    activity?.let { PurchaseDialog(it) }
     val templates by model.templates.collectAsStateWithLifecycle()
     var query by rememberSaveable{mutableStateOf("")};var filter by rememberSaveable{mutableStateOf("all")}
     var editing by remember{mutableStateOf<ItemTemplate?>(null)};var inspected by remember{mutableStateOf<ItemTemplate?>(null)}
@@ -36,16 +38,16 @@ private fun ItemTemplate.label()=if(AppStrings.locale().language=="zh")nameZh el
                 Header(t(if(pick)R.string.library_choose else R.string.library_title),t(if(pick)R.string.library_pick_hint else R.string.library_subtitle))
                 OutlinedTextField(query,{query=it},singleLine=true,placeholder={Text(t(R.string.library_search))},leadingIcon={Icon(Icons.Outlined.Search,null)},modifier=Modifier.fillMaxWidth().testTag("library_search"),shape=RoundedCornerShape(14.dp))
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("all" to R.string.nav_all,"builtin" to R.string.library_builtin,"custom" to R.string.library_mine).forEach{(key,label)->FilterChip(filter==key,{filter=key},label={Text(t(label))})}}
-                OutlinedButton(onClick={editing=ItemTemplate("custom-${UUID.randomUUID()}","",kind=BillKind.SUBSCRIPTION)},modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("new_template")){Icon(Icons.Outlined.Add,null);Text(t(R.string.library_create),Modifier.padding(start=8.dp))}
+                OutlinedButton(onClick={if(activity?.purchase?.unlocked?.value==false)activity.showUnlock() else editing=ItemTemplate("custom-${UUID.randomUUID()}","",kind=BillKind.SUBSCRIPTION)},modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("new_template")){Icon(Icons.Outlined.Add,null);Text(t(R.string.library_create),Modifier.padding(start=8.dp))}
                 Note(t(R.string.library_not_expense))
                 Text(t(R.string.library_count,rows.size),style=MaterialTheme.typography.bodySmall)
             }}
             if(rows.isEmpty())item(span={GridItemSpan(maxLineSpan)}){EmptyState(t(R.string.library_empty),t(R.string.library_empty_hint))}
             items(rows,key={it.id}){item->Surface(shape=Shape,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)){
-                Row(verticalAlignment=Alignment.CenterVertically){Row(Modifier.weight(1f).clickable{if(pick)use(item)else inspected=item}.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                Row(verticalAlignment=Alignment.CenterVertically){Row(Modifier.weight(1f).clickable{if(!item.builtin&&activity?.purchase?.unlocked?.value==false)activity.showUnlock() else if(pick)use(item)else inspected=item}.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     ItemIcon(item.label(),item.kind,item.iconKey,item.iconData)
                     Column(Modifier.weight(1f)){Text(item.label(),fontWeight=FontWeight.SemiBold);Text("${item.kind.localizedLabel} · ${t(if(item.builtin)R.string.library_builtin else R.string.library_mine)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-                };if(!item.builtin)IconButton(onClick={editing=item}){Icon(Icons.Outlined.Edit,t(R.string.template_edit_named,item.name))}}
+                };if(!item.builtin)IconButton(onClick={if(activity?.purchase?.unlocked?.value==false)activity.showUnlock() else editing=item}){Icon(Icons.Outlined.Edit,t(R.string.template_edit_named,item.name))}}
             }}
         }
     }
