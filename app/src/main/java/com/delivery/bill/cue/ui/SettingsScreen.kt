@@ -8,8 +8,6 @@ import com.delivery.bill.cue.localizedMoney
 import com.delivery.bill.cue.localizedLabel
 
 import com.delivery.bill.cue.MainActivity
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
@@ -40,6 +38,7 @@ import com.delivery.bill.cue.domain.*
     val uriHandler = LocalUriHandler.current
     val enabled = notificationEnabled()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header(t(R.string.nav_settings), t(R.string.settings_subtitle))
         (context as? MainActivity)?.let { PurchaseCard(it) }
@@ -58,17 +57,24 @@ import com.delivery.bill.cue.domain.*
             TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
         }
         FieldLabel(t(R.string.reminders))
-        SettingCard(t(R.string.notifications), if (enabled) t(R.string.notifications_on) else t(R.string.notifications_off), Icons.Outlined.NotificationsNone) {
-            TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(t(R.string.manage_notifications)) }
+        Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
+            Column {
+                if(!enabled) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Outlined.NotificationsNone,null,tint=MaterialTheme.colorScheme.primary)
+                        Column(Modifier.weight(1f)) {
+                            Text(t(R.string.notifications),style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+                            Text(t(R.string.notifications_off),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick={(context as? MainActivity)?.let{it::requestNotificationPermission}},modifier=Modifier.testTag("enable_notifications")){Text(t(R.string.enable_notifications))}
+                    }
+                    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                }
+                ReminderTimeSetting()
+            }
         }
-        ReminderTimeSetting()
         Note(t(R.string.delivery_note))
-        FieldLabel(t(R.string.privacy_data))
-        SettingCard(t(R.string.privacy_policy), t(R.string.privacy_policy_note), Icons.Outlined.PrivacyTip) {
-            TextButton(onClick = {
-                uriHandler.openUri("https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub")
-            }) { Text(t(R.string.privacy_policy_open)) }
-        }
+        FieldLabel(t(R.string.data_group))
         SettingCard(t(R.string.no_bank), t(R.string.local_data_note), Icons.Outlined.Lock)
         SettingCard(t(R.string.export_data), t(R.string.export_note), Icons.Outlined.FileDownload) {
             TextButton(onClick = export) { Text(t(R.string.export_csv)) }
@@ -78,8 +84,18 @@ import com.delivery.bill.cue.domain.*
         SettingCard(t(R.string.delete_local), t(R.string.delete_local_note), Icons.Outlined.DeleteOutline) {
             TextButton(onClick = { confirmDelete = true }) { Text(t(R.string.delete_all), color = MaterialTheme.colorScheme.error) }
         }
+        FieldLabel(t(R.string.privacy_group))
+        SettingCard(t(R.string.privacy_policy), t(R.string.privacy_policy_note), Icons.Outlined.PrivacyTip) {
+            TextButton(onClick = {
+                uriHandler.openUri("https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub")
+            }) { Text(t(R.string.privacy_policy_open)) }
+        }
+        SettingCard(t(R.string.about_bill_cue),t(R.string.about_bill_cue_note),Icons.Outlined.Info) {
+            TextButton(onClick={showAbout=true},modifier=Modifier.testTag("about_bill_cue")){Text(t(R.string.about_open))}
+        }
         Text(t(R.string.version_label), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp))
     }
+    if(showAbout)AlertDialog(onDismissRequest={showAbout=false},title={Text(t(R.string.about_bill_cue))},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(t(R.string.home_subtitle));Text(t(R.string.version_label));Text(t(R.string.about_developer))}},confirmButton={TextButton(onClick={showAbout=false}){Text(t(R.string.inbox_close))}})
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(t(R.string.delete_all_title)) }, text = { Text(t(R.string.delete_all_body)) }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAll() }) { Text(t(R.string.confirm_delete), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t(R.string.cancel)) } })
 }
 @Composable internal fun SettingCard(title: String, subtitle: String, icon: ImageVector, action: (@Composable () -> Unit)? = null) {

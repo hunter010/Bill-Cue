@@ -386,4 +386,11 @@
     <string name="purchase_not_found">此 Google Play 账号下未找到之前的购买记录。</string>
     <string name="pro_ad_free">无广告体验</string>
     <string name="pro_ad_free_note">使用 Bill Cue 时不显示广告或横幅</string>
+    <string name="data_group">数据</string>
+    <string name="privacy_group">隐私</string>
+    <string name="enable_notifications">开启权限</string>
+    <string name="about_bill_cue">关于 Bill Cue</string>
+    <string name="about_bill_cue_note">查看应用信息和版本</string>
+    <string name="about_open">查看详情</string>
+    <string name="about_developer">开发者：Delivery8000</string>
 </resources>

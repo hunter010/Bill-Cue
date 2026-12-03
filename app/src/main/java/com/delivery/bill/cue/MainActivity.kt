@@ -107,6 +107,15 @@ class MainActivity : FragmentActivity() {
     fun showDetail() {
         supportFragmentManager.beginTransaction().replace(HOST_ID, DetailFragment()).addToBackStack("detail").commit()
     }
+    fun requestNotificationPermission() {
+        if (androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+        }
+    }
     fun saved(notify: Boolean) {
         supportFragmentManager.popBackStackImmediate()
         if (supportFragmentManager.findFragmentById(HOST_ID) !is DetailFragment) showDetail()

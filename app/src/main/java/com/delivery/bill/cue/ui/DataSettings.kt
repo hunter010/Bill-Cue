@@ -27,7 +27,14 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
 @Composable internal fun ReminderTimeSetting(){
     val context=LocalContext.current
     var value by remember{mutableStateOf(ReminderPreferences.get(context))};var show by rememberSaveable{mutableStateOf(false)}
-    SettingCard(t(R.string.default_reminder_time),"${reminderTimeLabel(value)} · ${t(R.string.reminder_local_timezone)}",Icons.Outlined.Schedule){TextButton(onClick={show=true},modifier=Modifier.testTag("default_reminder_time")){Text(t(R.string.reminder_choose_time))}}
+    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Icon(Icons.Outlined.Schedule,null,tint=MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(t(R.string.default_reminder_time),style=MaterialTheme.typography.bodyMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Text("${reminderTimeLabel(value)} · ${t(R.string.reminder_local_timezone)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick={show=true},modifier=Modifier.testTag("default_reminder_time")){Text(t(R.string.reminder_choose_time))}
+    }
     if(show){var reset by remember{mutableIntStateOf(0)};val time=if(reset>0)LocalTime.of(9,0)else LocalTime.parse(value)
         val state=key(reset){rememberTimePickerState(time.hour,time.minute,DateFormat.is24HourFormat(context))}
         AlertDialog(onDismissRequest={show=false},title={Text(t(R.string.default_reminder_time))},text={Column(verticalArrangement=Arrangement.spacedBy(14.dp)){

@@ -390,4 +390,11 @@
     <string name="purchase_not_found">No previous purchase was found for this Google Play account.</string>
     <string name="pro_ad_free">Ad-free experience</string>
     <string name="pro_ad_free_note">No ads or banners while using Bill Cue</string>
+    <string name="data_group">Data</string>
+    <string name="privacy_group">Privacy</string>
+    <string name="enable_notifications">Enable</string>
+    <string name="about_bill_cue">About Bill Cue</string>
+    <string name="about_bill_cue_note">App information and version</string>
+    <string name="about_open">View details</string>
+    <string name="about_developer">Developer: Delivery8000</string>
 </resources>
