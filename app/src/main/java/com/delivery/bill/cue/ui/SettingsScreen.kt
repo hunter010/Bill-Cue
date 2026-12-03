@@ -1,60 +1,90 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.delivery.bill.cue.ui
 
-import com.delivery.bill.cue.R
-import com.delivery.bill.cue.t
-import com.delivery.bill.cue.q
-import com.delivery.bill.cue.localizedMoney
-import com.delivery.bill.cue.localizedLabel
-
-import com.delivery.bill.cue.MainActivity
-import androidx.compose.foundation.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.*
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.*
-import androidx.window.layout.*
-import com.delivery.bill.cue.domain.*
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.delivery.bill.cue.MainActivity
+import com.delivery.bill.cue.R
+import com.delivery.bill.cue.t
 
 @Composable internal fun SettingsScreen(model: BillViewModel, export: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val enabled = notificationEnabled()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=8.dp,vertical=22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header(t(R.string.nav_settings), t(R.string.settings_subtitle))
         (context as? MainActivity)?.let { PurchaseCard(it) }
         FieldLabel(t(R.string.reminders))
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
                 if(!enabled) {
-                    Row(Modifier.fillMaxWidth().padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Outlined.NotificationsNone,null,tint=MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(t(R.string.notifications),style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
                             Text(t(R.string.notifications_off),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick={(context as? MainActivity)?.let{it::requestNotificationPermission}},modifier=Modifier.testTag("enable_notifications")){Text(t(R.string.enable_notifications))}
+                        TextButton(onClick={(context as? MainActivity)?.let{it::requestNotificationPermission}},modifier=Modifier.testTag("enable_notifications")){
+                            Text(t(R.string.enable_notifications))
+                        }
                     }
                     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -78,7 +108,7 @@ import android.net.Uri
                 context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id=$packageName&showAllReviews=true")))
             }
         },shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth().testTag("rate_us")){
-            Row(Modifier.padding(start=8.dp,end=16.dp,top=16.dp,bottom=16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Row(Modifier.padding(start=10.dp,end=8.dp,top=16.dp,bottom=16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                 Icon(Icons.Outlined.StarOutline,null,tint=MaterialTheme.colorScheme.primary)
                 Text(t(R.string.rate_us),Modifier.weight(1f),fontWeight=FontWeight.Medium)
                 Icon(Icons.Outlined.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -145,7 +175,7 @@ import android.net.Uri
 }
 @Composable internal fun SettingCard(title: String, subtitle: String, icon: ImageVector, action: (@Composable () -> Unit)? = null) {
     Surface(shape = Shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start=8.dp,end=16.dp,top=17.dp,bottom=17.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
             Column(Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -169,7 +199,7 @@ import android.net.Uri
         onClick = { showLanguages = true },
         modifier = Modifier.fillMaxWidth().testTag("language_setting")
     ) {
-        Row(Modifier.padding(start=8.dp,end=16.dp,top=16.dp,bottom=16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(start=8.dp,end=8.dp,top=10.dp,bottom=10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(currentFlag, fontSize = 24.sp)
             Text(t(R.string.app_language), Modifier.weight(1f), fontWeight = FontWeight.Medium)
             Text(currentLabel, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant,

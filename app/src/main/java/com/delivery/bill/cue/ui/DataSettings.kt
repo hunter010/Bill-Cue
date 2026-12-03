@@ -4,21 +4,46 @@ package com.delivery.bill.cue.ui
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.delivery.bill.cue.*
+import com.delivery.bill.cue.AppStrings
 import com.delivery.bill.cue.R
+import com.delivery.bill.cue.ReminderPreferences
 import com.delivery.bill.cue.data.csvRecordKey
+import com.delivery.bill.cue.localizedMoney
+import com.delivery.bill.cue.t
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -27,7 +52,7 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
 @Composable internal fun ReminderTimeSetting(){
     val context=LocalContext.current
     var value by remember{mutableStateOf(ReminderPreferences.get(context))};var show by rememberSaveable{mutableStateOf(false)}
-    Row(Modifier.fillMaxWidth().padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Icon(Icons.Outlined.Schedule,null,tint=MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(t(R.string.default_reminder_time),style=MaterialTheme.typography.bodyMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
@@ -55,7 +80,7 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
     if(show)ModalBottomSheet(onDismissRequest={if(!busy)show=false}){Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         Text(t(R.string.restore_data),style=MaterialTheme.typography.headlineSmall)
         Text(t(R.string.restore_description),style=MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick={choose()},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(t(R.string.restore_choose_csv))}
+        TextButton(onClick={choose()},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(t(R.string.restore_choose_csv))}
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let{Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("csv_error"))}
         preview?.let{rows->val seen=bills.orEmpty().map(::csvRecordKey).toMutableSet();val fresh=rows.filter{seen.add(csvRecordKey(it))}
