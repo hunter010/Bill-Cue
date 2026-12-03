@@ -119,13 +119,13 @@ import com.delivery.bill.cue.t
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
                 DataSettingRow(t(R.string.export_data),t(R.string.export_note),Icons.Outlined.FileDownload) {
-                    SettingsActionButton(onClick=export,modifier=Modifier.testTag("export_csv")){Text(t(R.string.export_csv))}
+                    TextButton(onClick=export,modifier=Modifier.testTag("export_csv"),contentPadding=PaddingValues(0.dp)){Text(t(R.string.export_csv))}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 RestoreDataSetting(model,grouped=true)
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.delete_local),t(R.string.delete_local_note),Icons.Outlined.DeleteOutline) {
-                    SettingsActionButton(onClick={confirmDelete=true}){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
+                    TextButton(onClick={confirmDelete=true},contentPadding=PaddingValues(0.dp)){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.no_bank),t(R.string.local_data_note),Icons.Outlined.Lock)
@@ -148,9 +148,6 @@ import com.delivery.bill.cue.t
     }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(t(R.string.delete_all_title)) }, text = { Text(t(R.string.delete_all_body)) }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAll() }) { Text(t(R.string.confirm_delete), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t(R.string.cancel)) } })
 }
-@Composable internal fun SettingsActionButton(onClick:()->Unit,modifier:Modifier=Modifier,content:@Composable RowScope.()->Unit){
-    FilledTonalButton(onClick=onClick,modifier=modifier,shape=RoundedCornerShape(50),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp),content=content)
-}
 @Composable private fun SettingsNavigationRow(title:String,subtitle:String,icon:ImageVector,modifier:Modifier=Modifier,onClick:()->Unit){
     Surface(onClick=onClick,modifier=modifier.fillMaxWidth()){
         Row(Modifier.padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -169,8 +166,8 @@ import com.delivery.bill.cue.t
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text(title,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
             Text(subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            action?.invoke()
         }
-        action?.invoke()
     }
 }
 @Composable internal fun SettingCard(title: String, subtitle: String, icon: ImageVector, action: (@Composable () -> Unit)? = null) {
