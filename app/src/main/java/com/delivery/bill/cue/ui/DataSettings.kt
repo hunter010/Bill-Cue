@@ -5,6 +5,7 @@ package com.delivery.bill.cue.ui
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
@@ -61,27 +63,20 @@ internal fun ReminderTimeSetting() {
     Row(
         Modifier
             .fillMaxWidth()
+            .clickable { show = true }
+            .testTag("default_reminder_time")
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(Icons.Outlined.Schedule, null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
-            Text(
-                t(R.string.default_reminder_time),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-            )
-            Text(
-                "${reminderTimeLabel(value)} · ${t(R.string.reminder_local_timezone)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        TextButton(
-            onClick = { show = true },
-            modifier = Modifier.testTag("default_reminder_time")
-        ) { Text(t(R.string.reminder_choose_time)) }
+        Text(t(R.string.default_reminder_time), modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Text(reminderTimeLabel(value), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (show) {
         var reset by remember { mutableIntStateOf(0) };
