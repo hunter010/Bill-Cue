@@ -50,7 +50,7 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){show=true;model.readCsv(uri)}}
     fun choose(){picker.launch(arrayOf("text/*","application/csv","application/octet-stream"))}
     val open={show=true;model.csvPreview.value=null;model.csvError.value=null}
-    if(grouped)DataSettingRow(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){TextButton(onClick=open,modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
+    if(grouped)DataSettingRow(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){SettingsActionButton(onClick=open,modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
     else SettingCard(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){TextButton(onClick=open,modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
     if(show)ModalBottomSheet(onDismissRequest={if(!busy)show=false}){Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         Text(t(R.string.restore_data),style=MaterialTheme.typography.headlineSmall)

@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.*
 import androidx.window.layout.*
 import com.delivery.bill.cue.domain.*
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 
 @Composable internal fun SettingsScreen(model: BillViewModel, export: () -> Unit) {
     val context = LocalContext.current
@@ -69,6 +72,19 @@ import com.delivery.bill.cue.domain.*
                 AppearanceSetting()
             }
         }
+        Surface(onClick={
+            val packageName=context.packageName.removeSuffix(".qa")
+            val market=Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id=$packageName&showAllReviews=true")).setPackage("com.android.vending")
+            try{context.startActivity(market)}catch(_:ActivityNotFoundException){
+                context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id=$packageName&showAllReviews=true")))
+            }
+        },shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth().testTag("rate_us")){
+            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                Icon(Icons.Outlined.StarOutline,null,tint=MaterialTheme.colorScheme.primary)
+                Text(t(R.string.rate_us),Modifier.weight(1f),fontWeight=FontWeight.Medium)
+                Icon(Icons.Outlined.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         FieldLabel(t(R.string.library_settings_group))
         SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
             TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
@@ -78,31 +94,46 @@ import com.delivery.bill.cue.domain.*
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
                 DataSettingRow(t(R.string.export_data),t(R.string.export_note),Icons.Outlined.FileDownload) {
-                    TextButton(onClick=export,modifier=Modifier.testTag("export_csv")){Text(t(R.string.export_csv))}
+                    SettingsActionButton(onClick=export,modifier=Modifier.testTag("export_csv")){Text(t(R.string.export_csv))}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 RestoreDataSetting(model,grouped=true)
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.delete_local),t(R.string.delete_local_note),Icons.Outlined.DeleteOutline) {
-                    TextButton(onClick={confirmDelete=true}){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
+                    SettingsActionButton(onClick={confirmDelete=true}){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.no_bank),t(R.string.local_data_note),Icons.Outlined.Lock)
             }
         }
         FieldLabel(t(R.string.privacy_group))
-        SettingCard(t(R.string.privacy_policy), t(R.string.privacy_policy_note), Icons.Outlined.PrivacyTip) {
-            TextButton(onClick = {
-                uriHandler.openUri("https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub")
-            }) { Text(t(R.string.privacy_policy_open)) }
+        Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()){
+            Column{
+                SettingsNavigationRow(t(R.string.privacy_policy),t(R.string.privacy_policy_note),Icons.Outlined.PrivacyTip,Modifier.testTag("privacy_policy")){
+                    uriHandler.openUri("https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub")
+                }
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                SettingsNavigationRow(t(R.string.about_bill_cue),t(R.string.about_bill_cue_note),Icons.Outlined.Info,Modifier.testTag("about_bill_cue")){showAbout=true}
+            }
         }
-        SettingCard(t(R.string.about_bill_cue),t(R.string.about_bill_cue_note),Icons.Outlined.Info) {
-            TextButton(onClick={showAbout=true},modifier=Modifier.testTag("about_bill_cue")){Text(t(R.string.about_open))}
-        }
-        Text(t(R.string.version_label), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp))
     }
     if(showAbout)AlertDialog(onDismissRequest={showAbout=false},title={Text(t(R.string.about_bill_cue))},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(t(R.string.home_subtitle));Text(t(R.string.version_label));Text(t(R.string.about_developer))}},confirmButton={TextButton(onClick={showAbout=false}){Text(t(R.string.inbox_close))}})
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(t(R.string.delete_all_title)) }, text = { Text(t(R.string.delete_all_body)) }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAll() }) { Text(t(R.string.confirm_delete), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t(R.string.cancel)) } })
+}
+@Composable internal fun SettingsActionButton(onClick:()->Unit,modifier:Modifier=Modifier,content:@Composable RowScope.()->Unit){
+    FilledTonalButton(onClick=onClick,modifier=modifier,shape=RoundedCornerShape(50),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp),content=content)
+}
+@Composable private fun SettingsNavigationRow(title:String,subtitle:String,icon:ImageVector,modifier:Modifier=Modifier,onClick:()->Unit){
+    Surface(onClick=onClick,modifier=modifier.fillMaxWidth()){
+        Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text(title,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+                Text(subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Outlined.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 @Composable internal fun DataSettingRow(title:String,subtitle:String,icon:ImageVector,action:(@Composable ()->Unit)?=null){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
