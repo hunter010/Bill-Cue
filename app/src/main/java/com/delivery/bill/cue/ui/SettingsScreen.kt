@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -119,13 +117,13 @@ import com.delivery.bill.cue.t
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
                 DataSettingRow(t(R.string.export_data),t(R.string.export_note),Icons.Outlined.FileDownload) {
-                    TextButton(onClick=export,modifier=Modifier.testTag("export_csv"),contentPadding=PaddingValues(0.dp)){Text(t(R.string.export_csv))}
+                    TextButton(onClick=export,modifier=Modifier.testTag("export_csv"),contentPadding=PaddingValues(start = 12.dp, end = 12.dp)){Text(t(R.string.export_csv))}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 RestoreDataSetting(model,grouped=true)
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.delete_local),t(R.string.delete_local_note),Icons.Outlined.DeleteOutline) {
-                    TextButton(onClick={confirmDelete=true},contentPadding=PaddingValues(0.dp)){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
+                    TextButton(onClick={confirmDelete=true},contentPadding=PaddingValues(start = 12.dp, end = 12.dp)){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                 DataSettingRow(t(R.string.no_bank),t(R.string.local_data_note),Icons.Outlined.Lock)
