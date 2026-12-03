@@ -34,7 +34,7 @@ import com.delivery.bill.cue.R
     var query by rememberSaveable { mutableStateOf("") }
     val current = currencyCountries.first { it.country == chosenCountry }
     Surface(onClick = { query = ""; showCurrencies = true }, modifier = Modifier.fillMaxWidth().testTag("currency_setting")) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(start=8.dp,end=16.dp,top=16.dp,bottom=16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(current.flag, fontSize = 24.sp)
             Text(t(R.string.preferred_currency), Modifier.weight(1f), fontWeight = FontWeight.Medium)
             Text(current.code, color = MaterialTheme.colorScheme.onSurfaceVariant)

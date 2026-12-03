@@ -27,7 +27,7 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
 @Composable internal fun ReminderTimeSetting(){
     val context=LocalContext.current
     var value by remember{mutableStateOf(ReminderPreferences.get(context))};var show by rememberSaveable{mutableStateOf(false)}
-    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Icon(Icons.Outlined.Schedule,null,tint=MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(t(R.string.default_reminder_time),style=MaterialTheme.typography.bodyMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)

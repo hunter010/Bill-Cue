@@ -41,15 +41,14 @@ import android.net.Uri
     val uriHandler = LocalUriHandler.current
     val enabled = notificationEnabled()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    var showAbout by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=8.dp,vertical=22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header(t(R.string.nav_settings), t(R.string.settings_subtitle))
         (context as? MainActivity)?.let { PurchaseCard(it) }
         FieldLabel(t(R.string.reminders))
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
                 if(!enabled) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Outlined.NotificationsNone,null,tint=MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(t(R.string.notifications),style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
@@ -79,15 +78,11 @@ import android.net.Uri
                 context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id=$packageName&showAllReviews=true")))
             }
         },shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth().testTag("rate_us")){
-            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Row(Modifier.padding(start=8.dp,end=16.dp,top=16.dp,bottom=16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                 Icon(Icons.Outlined.StarOutline,null,tint=MaterialTheme.colorScheme.primary)
                 Text(t(R.string.rate_us),Modifier.weight(1f),fontWeight=FontWeight.Medium)
                 Icon(Icons.Outlined.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        FieldLabel(t(R.string.library_settings_group))
-        SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
-            TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
         }
         FieldLabel(t(R.string.data_group))
         (context as? MainActivity)?.let { DriveSetting(it.driveModel,it::requestDrive) }
@@ -106,6 +101,10 @@ import android.net.Uri
                 DataSettingRow(t(R.string.no_bank),t(R.string.local_data_note),Icons.Outlined.Lock)
             }
         }
+        FieldLabel(t(R.string.library_settings_group))
+        SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
+            TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
+        }
         FieldLabel(t(R.string.privacy_group))
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()){
             Column{
@@ -113,11 +112,10 @@ import android.net.Uri
                     uriHandler.openUri("https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub")
                 }
                 HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                SettingsNavigationRow(t(R.string.about_bill_cue),t(R.string.about_bill_cue_note),Icons.Outlined.Info,Modifier.testTag("about_bill_cue")){showAbout=true}
+                SettingsNavigationRow(t(R.string.about_bill_cue),t(R.string.about_bill_cue_note),Icons.Outlined.Info,Modifier.testTag("about_bill_cue")){context.startActivity(Intent(context,com.delivery.bill.cue.AboutActivity::class.java))}
             }
         }
     }
-    if(showAbout)AlertDialog(onDismissRequest={showAbout=false},title={Text(t(R.string.about_bill_cue))},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(t(R.string.home_subtitle));Text(t(R.string.version_label));Text(t(R.string.about_developer))}},confirmButton={TextButton(onClick={showAbout=false}){Text(t(R.string.inbox_close))}})
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(t(R.string.delete_all_title)) }, text = { Text(t(R.string.delete_all_body)) }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAll() }) { Text(t(R.string.confirm_delete), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t(R.string.cancel)) } })
 }
 @Composable internal fun SettingsActionButton(onClick:()->Unit,modifier:Modifier=Modifier,content:@Composable RowScope.()->Unit){
@@ -125,7 +123,7 @@ import android.net.Uri
 }
 @Composable private fun SettingsNavigationRow(title:String,subtitle:String,icon:ImageVector,modifier:Modifier=Modifier,onClick:()->Unit){
     Surface(onClick=onClick,modifier=modifier.fillMaxWidth()){
-        Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Row(Modifier.padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 Text(title,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
@@ -136,7 +134,7 @@ import android.net.Uri
     }
 }
 @Composable internal fun DataSettingRow(title:String,subtitle:String,icon:ImageVector,action:(@Composable ()->Unit)?=null){
-    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    Row(Modifier.fillMaxWidth().padding(start=8.dp,end=16.dp,top=12.dp,bottom=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text(title,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
@@ -147,7 +145,7 @@ import android.net.Uri
 }
 @Composable internal fun SettingCard(title: String, subtitle: String, icon: ImageVector, action: (@Composable () -> Unit)? = null) {
     Surface(shape = Shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(17.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.padding(start=8.dp,end=16.dp,top=17.dp,bottom=17.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
             Column(Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -171,7 +169,7 @@ import android.net.Uri
         onClick = { showLanguages = true },
         modifier = Modifier.fillMaxWidth().testTag("language_setting")
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(start=8.dp,end=16.dp,top=16.dp,bottom=16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(currentFlag, fontSize = 24.sp)
             Text(t(R.string.app_language), Modifier.weight(1f), fontWeight = FontWeight.Medium)
             Text(currentLabel, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant,

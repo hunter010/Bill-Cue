@@ -398,4 +398,6 @@
     <string name="about_open">View details</string>
     <string name="about_developer">Developer: Delivery8000</string>
     <string name="rate_us">Rate Us</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
 </resources>

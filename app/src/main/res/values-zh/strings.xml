@@ -394,4 +394,6 @@
     <string name="about_open">查看详情</string>
     <string name="about_developer">开发者：Delivery8000</string>
     <string name="rate_us">给我们评分</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">版本 %1$s</string>
 </resources>
