@@ -42,20 +42,6 @@ import com.delivery.bill.cue.domain.*
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Header(t(R.string.nav_settings), t(R.string.settings_subtitle))
         (context as? MainActivity)?.let { PurchaseCard(it) }
-        FieldLabel(t(R.string.general))
-        Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
-            Column {
-                LanguageSetting()
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                CurrencySetting()
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                AppearanceSetting()
-            }
-        }
-        FieldLabel(t(R.string.library_settings_group))
-        SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
-            TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
-        }
         FieldLabel(t(R.string.reminders))
         Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
             Column {
@@ -73,16 +59,36 @@ import com.delivery.bill.cue.domain.*
                 ReminderTimeSetting()
             }
         }
-        Note(t(R.string.delivery_note))
-        FieldLabel(t(R.string.data_group))
-        SettingCard(t(R.string.no_bank), t(R.string.local_data_note), Icons.Outlined.Lock)
-        SettingCard(t(R.string.export_data), t(R.string.export_note), Icons.Outlined.FileDownload) {
-            TextButton(onClick = export) { Text(t(R.string.export_csv)) }
+        FieldLabel(t(R.string.general))
+        Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+            Column {
+                LanguageSetting()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                CurrencySetting()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                AppearanceSetting()
+            }
         }
-        RestoreDataSetting(model)
+        FieldLabel(t(R.string.library_settings_group))
+        SettingCard(t(R.string.library_title),t(R.string.library_settings_note),Icons.Outlined.GridView) {
+            TextButton(onClick={(context as? MainActivity)?.showLibrary()},modifier=Modifier.testTag("manage_library")){Text(t(R.string.library_manage))}
+        }
+        FieldLabel(t(R.string.data_group))
         (context as? MainActivity)?.let { DriveSetting(it.driveModel,it::requestDrive) }
-        SettingCard(t(R.string.delete_local), t(R.string.delete_local_note), Icons.Outlined.DeleteOutline) {
-            TextButton(onClick = { confirmDelete = true }) { Text(t(R.string.delete_all), color = MaterialTheme.colorScheme.error) }
+        Surface(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
+            Column {
+                DataSettingRow(t(R.string.export_data),t(R.string.export_note),Icons.Outlined.FileDownload) {
+                    TextButton(onClick=export,modifier=Modifier.testTag("export_csv")){Text(t(R.string.export_csv))}
+                }
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                RestoreDataSetting(model,grouped=true)
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                DataSettingRow(t(R.string.delete_local),t(R.string.delete_local_note),Icons.Outlined.DeleteOutline) {
+                    TextButton(onClick={confirmDelete=true}){Text(t(R.string.delete_all),color=MaterialTheme.colorScheme.error)}
+                }
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                DataSettingRow(t(R.string.no_bank),t(R.string.local_data_note),Icons.Outlined.Lock)
+            }
         }
         FieldLabel(t(R.string.privacy_group))
         SettingCard(t(R.string.privacy_policy), t(R.string.privacy_policy_note), Icons.Outlined.PrivacyTip) {
@@ -97,6 +103,16 @@ import com.delivery.bill.cue.domain.*
     }
     if(showAbout)AlertDialog(onDismissRequest={showAbout=false},title={Text(t(R.string.about_bill_cue))},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(t(R.string.home_subtitle));Text(t(R.string.version_label));Text(t(R.string.about_developer))}},confirmButton={TextButton(onClick={showAbout=false}){Text(t(R.string.inbox_close))}})
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(t(R.string.delete_all_title)) }, text = { Text(t(R.string.delete_all_body)) }, confirmButton = { TextButton(onClick = { confirmDelete = false; model.deleteAll() }) { Text(t(R.string.confirm_delete), color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t(R.string.cancel)) } })
+}
+@Composable internal fun DataSettingRow(title:String,subtitle:String,icon:ImageVector,action:(@Composable ()->Unit)?=null){
+    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+            Text(title,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+            Text(subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        action?.invoke()
+    }
 }
 @Composable internal fun SettingCard(title: String, subtitle: String, icon: ImageVector, action: (@Composable () -> Unit)? = null) {
     Surface(shape = Shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {

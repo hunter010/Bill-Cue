@@ -44,12 +44,14 @@ internal fun reminderTimeLabel(value:String)=LocalTime.parse(value).format(DateT
         }},confirmButton={TextButton(onClick={value="%02d:%02d".format(java.util.Locale.ROOT,state.hour,state.minute);ReminderPreferences.set(context,value);show=false},modifier=Modifier.testTag("save_reminder_time")){Text(t(R.string.reminder_save_time))}},dismissButton={TextButton(onClick={show=false}){Text(t(R.string.cancel))}})
     }
 }
-@Composable internal fun RestoreDataSetting(model:BillViewModel){
+@Composable internal fun RestoreDataSetting(model:BillViewModel,grouped:Boolean=false){
     var show by rememberSaveable{mutableStateOf(false)}
     val preview by model.csvPreview.collectAsStateWithLifecycle();val error by model.csvError.collectAsStateWithLifecycle();val busy by model.csvBusy.collectAsStateWithLifecycle();val bills by model.bills.collectAsStateWithLifecycle()
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){show=true;model.readCsv(uri)}}
     fun choose(){picker.launch(arrayOf("text/*","application/csv","application/octet-stream"))}
-    SettingCard(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){TextButton(onClick={show=true;model.csvPreview.value=null;model.csvError.value=null},modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
+    val open={show=true;model.csvPreview.value=null;model.csvError.value=null}
+    if(grouped)DataSettingRow(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){TextButton(onClick=open,modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
+    else SettingCard(t(R.string.restore_data),t(R.string.restore_subtitle),Icons.Outlined.FileUpload){TextButton(onClick=open,modifier=Modifier.testTag("restore_csv")){Text(t(R.string.restore_choose_csv))}}
     if(show)ModalBottomSheet(onDismissRequest={if(!busy)show=false}){Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         Text(t(R.string.restore_data),style=MaterialTheme.typography.headlineSmall)
         Text(t(R.string.restore_description),style=MaterialTheme.typography.bodySmall)
