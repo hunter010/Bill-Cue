@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.delivery.bill.cue.*
 import com.delivery.bill.cue.R
+import com.delivery.bill.cue.PurchaseConfig
 import com.delivery.bill.cue.data.SyncSelection
 import java.text.DateFormat
 import java.util.Date
@@ -23,7 +24,7 @@ import java.util.Date
     var manage by rememberSaveable{mutableStateOf(false)};var disconnect by rememberSaveable{mutableStateOf(false)}
     LaunchedEffect(model){model.refreshLocalStatus();model.restored.collect{manage=false;activity?.recreate()}}
     val status=t(when{state.busy->R.string.drive_syncing;!state.connected->R.string.drive_not_connected;state.dirty&&state.lastSync>0->R.string.drive_local_changes;state.lastSync>0->R.string.drive_up_to_date;else->R.string.drive_not_synced})
-    val unlocked by (activity?.purchase?.unlocked ?: return).collectAsStateWithLifecycle()
+    val unlocked = if(PurchaseConfig.ENABLED) (activity?.purchase?.unlocked ?: return).collectAsStateWithLifecycle().value else true
     SettingCard(t(R.string.drive_title),t(R.string.drive_subtitle),Icons.Outlined.CloudSync){
         if(!unlocked)Text(t(R.string.purchase_locked),color=MaterialTheme.colorScheme.error)
         Text(status,style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
@@ -32,7 +33,7 @@ import java.util.Date
         if(state.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         state.error?.let{Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("drive_error"))}
         Row(horizontalArrangement=Arrangement.spacedBy(14.dp)){
-            TextButton(onClick={if(unlocked)authorize(if(state.connected)DriveAction.SYNC else DriveAction.CONNECT) else activity.showUnlock()},enabled=!state.busy,modifier=Modifier.testTag("drive_connect_sync")){Text(t(if(state.connected)R.string.drive_sync_now else R.string.drive_connect))}
+            TextButton(onClick={if(unlocked)authorize(if(state.connected)DriveAction.SYNC else DriveAction.CONNECT) else activity?.showUnlock()},enabled=!state.busy,modifier=Modifier.testTag("drive_connect_sync")){Text(t(if(state.connected)R.string.drive_sync_now else R.string.drive_connect))}
             if(state.connected)TextButton(onClick={manage=true},enabled=!state.busy){Text(t(R.string.drive_manage))}
         }
         TextButton(onClick={choose=true},modifier=Modifier.testTag("drive_select_data")){Text(t(R.string.drive_choose_content))}

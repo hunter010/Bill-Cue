@@ -69,7 +69,7 @@ class BillViewModel(application: Application, private val state: SavedStateHandl
     }
     fun save(onSaved: (String, Boolean) -> Unit) {
         if (saving.value) return
-        if(draft.value.id==null && (bills.value?.size ?: 0)>=5 && !getApplication<BillApplication>().purchase.unlocked.value){error.value=t(R.string.purchase_limit);return}
+        if(draft.value.id==null && (bills.value?.size ?: 0)>=5 && !getApplication<BillApplication>().canUseProFeatures){error.value=t(R.string.purchase_limit);return}
         val value = draft.value
         val date: LocalDate
         val cents: Long?
@@ -120,12 +120,12 @@ class BillViewModel(application: Application, private val state: SavedStateHandl
     }
     fun saveTemplate(item: com.delivery.bill.cue.data.ItemTemplate, onDone: () -> Unit) = action {
         require(!item.builtin && !item.id.startsWith("builtin-") && item.name.isNotBlank() && item.name.length <= 80)
-        if(!getApplication<BillApplication>().purchase.unlocked.value)throw IllegalStateException("Purchase required")
+        if(!getApplication<BillApplication>().canUseProFeatures)throw IllegalStateException("Purchase required")
         db.templates().save(item); onDone()
     }
     fun deleteTemplate(id: String) = action { db.templates().delete(id) }
     fun useTemplate(item: com.delivery.bill.cue.data.ItemTemplate) {
-        if(!item.builtin && !getApplication<BillApplication>().purchase.unlocked.value)return
+        if(!item.builtin && !getApplication<BillApplication>().canUseProFeatures)return
         updateDraft(draft.value.copy(name=if(com.delivery.bill.cue.AppStrings.locale().language=="zh") item.nameZh else item.name,
             kind=item.kind,iconKey=item.iconKey,iconData=item.iconData,templateId=item.id))
     }
@@ -148,7 +148,7 @@ class BillViewModel(application: Application, private val state: SavedStateHandl
         if(csvBusy.value)return
         csvBusy.value=true
         viewModelScope.launch {
-            try{if(!getApplication<BillApplication>().purchase.unlocked.value && (bills.value?.size ?: 0)+rows.size>5){csvError.value=t(R.string.purchase_limit);return@launch};val (added,skipped)=repository.importCsv(rows);csvPreview.value=null;message.value=t(R.string.restore_imported,added,skipped);onDone()}
+            try{if(!getApplication<BillApplication>().canUseProFeatures && (bills.value?.size ?: 0)+rows.size>5){csvError.value=t(R.string.purchase_limit);return@launch};val (added,skipped)=repository.importCsv(rows);csvPreview.value=null;message.value=t(R.string.restore_imported,added,skipped);onDone()}
             catch(_:Exception){csvError.value=t(R.string.action_failed)}
             finally{csvBusy.value=false}
         }

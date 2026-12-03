@@ -23,7 +23,7 @@ class MainActivity : FragmentActivity() {
     val inboxModel: InboxViewModel by viewModels()
     val driveModel: DriveViewModel by viewModels()
     val purchase get()=(application as BillApplication).purchase
-    fun showUnlock(){showPurchaseDialog.value=true}
+    fun showUnlock(){if(PurchaseConfig.ENABLED)showPurchaseDialog.value=true}
     val showPurchaseDialog=androidx.compose.runtime.mutableStateOf(false)
     private val driveAuthorization = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         if(result.resultCode != android.app.Activity.RESULT_OK){driveModel.authorizationFailed();return@registerForActivityResult}
@@ -32,7 +32,7 @@ class MainActivity : FragmentActivity() {
             .onFailure { driveModel.authorizationFailed() }
     }
     fun requestDrive(action: DriveAction) {
-        if(!purchase.unlocked.value){showUnlock();return}
+        if(!(application as BillApplication).canUseProFeatures){showUnlock();return}
         if(driveModel.state.value.busy)return
         driveModel.authorizationStarted(action)
         val request = com.google.android.gms.auth.api.identity.AuthorizationRequest.builder()
@@ -63,7 +63,7 @@ class MainActivity : FragmentActivity() {
     override fun attachBaseContext(newBase: android.content.Context) { super.attachBaseContext(AppAppearance.wrap(AppLanguage.wrap(newBase))) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        purchase.connect()
+        if(PurchaseConfig.ENABLED)purchase.connect()
         enableEdgeToEdge()
         setContentView(FrameLayout(this).apply { id = HOST_ID })
         if (savedInstanceState == null) {
@@ -71,7 +71,7 @@ class MainActivity : FragmentActivity() {
             openNotification(intent)
         }
     }
-    override fun onResume(){super.onResume();purchase.refresh()}
+    override fun onResume(){super.onResume();if(PurchaseConfig.ENABLED)purchase.refresh()}
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); openNotification(intent) }
     private fun openNotification(intent: Intent) {
         intent.getStringExtra("notificationId")?.let(inboxModel::read)
@@ -92,7 +92,7 @@ class MainActivity : FragmentActivity() {
         supportFragmentManager.beginTransaction().replace(HOST_ID,LibraryFragment.newInstance(pick)).addToBackStack("library").commit()
     }
     fun useTemplate(item: com.delivery.bill.cue.data.ItemTemplate, pick: Boolean) {
-        if(!item.builtin&&!purchase.unlocked.value){showUnlock();return}
+        if(!item.builtin&&!(application as BillApplication).canUseProFeatures){showUnlock();return}
         if(pick){model.useTemplate(item);supportFragmentManager.popBackStackImmediate()}
         else{edit();model.useTemplate(item)}
     }

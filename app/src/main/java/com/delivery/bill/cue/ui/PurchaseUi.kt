@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.delivery.bill.cue.PurchaseConfig
 import com.delivery.bill.cue.MainActivity
 import com.delivery.bill.cue.R
 import com.delivery.bill.cue.t
@@ -31,6 +32,7 @@ private val Mint = Color(0xFFA7F3D0)
 private const val PrivacyUrl = "https://docs.google.com/document/d/e/2PACX-1vRbrEQ657oiTFtjiCGP57voNvHzKq_dkXKq7Unbfbu3FYSdHj8MmUY4NLC1zN8b6NlFws6npXyBQ5VM/pub"
 
 @Composable internal fun PurchaseCard(activity:MainActivity){
+    if(!PurchaseConfig.ENABLED)return
     val unlocked by activity.purchase.unlocked.collectAsStateWithLifecycle()
     if(unlocked)return
     Surface(shape=Shape,color=MaterialTheme.colorScheme.primaryContainer,modifier=Modifier.fillMaxWidth()){
@@ -45,6 +47,7 @@ private const val PrivacyUrl = "https://docs.google.com/document/d/e/2PACX-1vRbr
 }
 
 @Composable internal fun PurchaseDialog(activity:MainActivity){
+    if(!PurchaseConfig.ENABLED)return
     val unlocked by activity.purchase.unlocked.collectAsStateWithLifecycle()
     val status by activity.purchase.status.collectAsStateWithLifecycle()
     val context=LocalContext.current

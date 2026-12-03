@@ -12,6 +12,7 @@ class BillApplication : Application() {
     val inboxRepository by lazy { InboxRepository(database, NotificationManagerCompat.from(this)) }
     val backups by lazy { BackupRepository(this) }
     val purchase by lazy { BillCuePurchase(this) }
+    val canUseProFeatures get() = !PurchaseConfig.ENABLED || purchase.unlocked.value
     val scheduler by lazy { ReminderScheduler(this) }
     val repository by lazy { BillRepository(database, scheduler) }
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)

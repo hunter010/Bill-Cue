@@ -74,7 +74,7 @@ import java.time.LocalDate
         }
         Text(t(R.string.item_reminder_time,draft.reminderTime),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
-        Button(onClick = { if(draft.id==null && (model.bills.value?.size ?: 0)>=5 && (context as? MainActivity)?.purchase?.unlocked?.value==false)(context as? MainActivity)?.showUnlock() else model.save(saved) }, enabled = !saving, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
+        Button(onClick = { if(draft.id==null && (model.bills.value?.size ?: 0)>=5 && (context as? MainActivity)?.let{!(it.application as com.delivery.bill.cue.BillApplication).canUseProFeatures}==true)(context as? MainActivity)?.showUnlock() else model.save(saved) }, enabled = !saving, shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
             if (saving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (draft.id != null) t(R.string.save_changes) else if (draft.reminderEnabled) t(R.string.save_remind) else t(R.string.save_item))
         }
         Text(t(R.string.manual_note), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally))

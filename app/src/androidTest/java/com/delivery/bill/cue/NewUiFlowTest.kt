@@ -22,8 +22,9 @@ class NewUiFlowTest {
         compose.onNodeWithText(t(R.string.add_first)).performScrollTo().performClick()
         compose.onNodeWithText(t(R.string.library_choose_button)).performScrollTo().performClick()
         compose.onNodeWithTag("new_template").performScrollTo().performClick()
-        compose.onNodeWithText(t(R.string.pro_headline)).assertExists()
-        compose.activityRule.scenario.onActivity{it.showPurchaseDialog.value=false;it.onBackPressedDispatcher.onBackPressed()}
+        compose.onNodeWithTag("template_name").assertExists()
+        compose.onNodeWithText(t(R.string.cancel)).performClick()
+        compose.activityRule.scenario.onActivity{it.onBackPressedDispatcher.onBackPressed()}
         compose.onNodeWithText(t(R.string.name_label)).performScrollTo()
         compose.onNodeWithText(t(R.string.name_label)).assertExists()
         compose.onNodeWithTag("editor_name").performTextInput("QA Custom Plan")
